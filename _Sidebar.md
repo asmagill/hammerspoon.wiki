@@ -12,6 +12,9 @@
 
 ## Modules
 * [[hs.canvas Examples|hs.canvas.examples]]
+* hs.axuielement
+  * [[Overview|hs.axuielement-Overview]]
+  * Exploring with elementSearch - TBD
 
 ## Developer
 * [[Coroutines]]

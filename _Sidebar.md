@@ -14,7 +14,9 @@
 * [[hs.canvas Examples|hs.canvas.examples]]
 * hs.axuielement
   * [[Overview|hs.axuielement-Overview]]
-  * Exploring with elementSearch - TBD
+  * [[Element Attributes and Actions]]
+  * [[Getting Accessibility Elements]]
+  * [[Searching for Specific Elements]]
 
 ## Developer
 * [[Coroutines]]

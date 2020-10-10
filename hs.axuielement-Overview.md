@@ -36,6 +36,8 @@ It should be noted that by convention, all accessibility labels (attributes, act
 #### Where to Next?
 * [hs.axuielement](http://www.hammerspoon.org/docs/hs.axuielement.html) module documentation
 * [Some examples](https://github.com/asmagill/hs._asm.axuielement/tree/master/examples), not as well documented as I'd like yet, but useful nontheless.
-* Exploring with `hs.axuielement:elementSearch` -- TBD
-* Optimizing queries with `hs.axuielement:searchPath` -- TBD; may end up part of `elementSearch`, so stay tuned.
+* [[Element Attributes and Actions]]
+  * Parameterized Attributes -- TBD
+* [[Getting Accessibility Elements]]
+  * [[Searching for Specific Elements]] -- right now this is just a buch of code snippits with no documentation; it should be considered incomplete and possibly misleading at present
 * [Apple's Accessibility Programming Guide]( https://developer.apple.com/library/archive/documentation/Accessibility/Conceptual/AccessibilityMacOSX/) - not directly about the `hs.axuielement` module, but may be useful in understanding the how and why of things.

@@ -6,6 +6,7 @@
 * [[Third Party Extensions|Third-Party-Extensions]]
 * [[Third Party Integrations|Integrations]]
 * [[LuaRocks & Hammerspoon|Luarocks-and-Hammerspoon]]
+* [[Variable Scope and Garbage Collection]]
 
 ## What's New?
 * [[0.9.79]]

@@ -14,7 +14,7 @@ In all cases where code is presented and you want to try it out for youself in t
 As an example, consider the following code:
 ~~~lua
 hs.timer.doEvery(60, function()
-	print("Another minute has gone by...")
+    print("Another minute has gone by...")
 end)
 ~~~
 If you enter this example into the Hammerspoon Console, you will see something similar to `hs.timer: running (0x16ecb14d8)` printed to the console. This is because the `hs.timer.doEvery` function returns a `userdata` object, but we didn't capture it -- so, the console does what it does with every command which returns a value that isn't captured: it prints a string representation of it. (This is why you can type arithmetical expressions directly into the console, e.g. `1 + 1`, and get back the answer)
@@ -25,7 +25,7 @@ The simplest fix for this mistake is to capture the userdata in a global variabl
 
 ~~~lua
 myTimer = hs.timer.doEvery(60, function()
-	print("Another minute has gone by...")
+    print("Another minute has gone by...")
 end)
 ~~~
 This time if you type it into the console, nothing is printed after the command is entered -- because the return value is now captured in a global variable.
@@ -127,15 +127,15 @@ A local variable has a more limited scope and effectively doesn't exist outside 
 * The string, or the concatenation of strings produced by the generator function, passed to `load`
 * Each individual file loaded via `require`, `hs.loadSpoon`, `dofile`, or `loadfile`.
 * Any block of code that ends with `end` (or for the `if` construct, ends with `else`). Some examples (illustrative, not meant to be exhaustive):
-	* `for i, v in pairs(tbl) do .. this is a code block .. end`
-	* `if true then .. this is a code block .. else .. this is a different one .. end`
-	* `while i ~= 10 do .. this is a code block .. end`
-	* `function myFunction() .. this is a code block .. end`
+  * `for i, v in pairs(tbl) do .. this is a code block .. end`
+  * `if true then .. this is a code block .. else .. this is a different one .. end`
+  * `while i ~= 10 do .. this is a code block .. end`
+  * `function myFunction() .. this is a code block .. end`
 
 As a first attempt, we might try the following:
 ~~~lua
 local myTimer = hs.timer.doEvery(60, function()
-	print("One more minute has passed")
+    print("One more minute has passed")
 end)
 ~~~
 
@@ -156,7 +156,9 @@ b = { a }
 c = { [a] = b }
 ~~~
 The timer userdata has a reference count of 3 -- the variable `a`, as a value in the table assigned to `b`, and as a key in the table assigned to `c`.
+
 The table assigned to `b` has a reference count of 2 -- the variable `b` and as a value in `c`.
+
 The table assigned to `c` has a reference count of 1 -- the variable `c`.
 
 If we set `a = nil`, the timer won't be collected because it is still a value in `b` and a key in `c`. These additional references are still members of tables that have their own independant reference counts, so the timer is protected as long as they aren't collectable. However, if we also set `b = nil` and `c = nil`, then the timer can finally be collected because it will no longer have a reference.
@@ -167,7 +169,7 @@ The Lua registry is an internal table used by modules which include compiled cod
 * and that modules save things like tables or callback functions in it so that they don't get collected prematurely. As an example:
 ~~~lua
 local myCallback = function()
-	print("I'm a callback function")
+    print("I'm a callback function")
 end
 myTimer = hs.timer.doEvery(5, myCallback)
 ~~~
@@ -179,8 +181,8 @@ When defining local variables, there are a couple of other details that are wort
 ~~~lua
 j = 10
 for i = 1, 5, 1 do
-	local j = j + i
-	print(i, j)
+    local j = j + i
+    print(i, j)
 end
 print("outside", j)
 ~~~
@@ -195,19 +197,20 @@ outside	10
 ~~~
 First, note that `j + i` refers to the global `j` in its expression (because `j` hasn't been defined local until *after* the evaluation of `j + i`).
 Second, note that even though the loop is repeated, each time the `end` line is reached, the local `j` goes out of scope, so as `i` increases, `j + i` uses the global `j` again.
+
 2. A code block can refer to any local variable defined before it, if it's still in scope and if it's defined within a code block that contains the inner one:
 ~~~lua
 -- a silly example, I know, but it illustrates the point
 local i = 0
 while i ~= 10 do
-	if i == 5 then
-		local halfway = true
-	end
-	if i == 7 then
-		print(i, halfway, later)
-	end
-	local later = "a string"
-	i = i + 1
+    if i == 5 then
+        local halfway = true
+    end
+    if i == 7 then
+        print(i, halfway, later)
+    end
+    local later = "a string"
+    i = i + 1
 end
 ~~~
 results in:
@@ -224,8 +227,8 @@ With these notes in mind, we can now fix the second mistake using what Lua calls
 ~~~lua
 local myTimer -- because we're going to use this variable name within the assignment, we have to make the declaration and the assignment two separate lines
 myTimer = hs.timer.doEvery(60, function()
-	print("One more minute has passed")
-	local a = myTimer -- makes myTimer an up-value
+    print("One more minute has passed")
+    local a = myTimer -- makes myTimer an up-value
 end)
 ~~~
 
@@ -240,11 +243,11 @@ local count = 0
 local myTimer -- declare before assignment
 myTimer = hs.timer.doEvery(60, function()
     print("One more minute has passed")
-	count = count + 1 -- makes count an upvalue
-	if count == 5 then
-	    myTimer:stop() -- makes myTimer an up-value
-		myTimer = nil -- this releases the up-value reference to the timer object
-	end
+    count = count + 1 -- makes count an upvalue
+    if count == 5 then
+        myTimer:stop() -- makes myTimer an up-value
+        myTimer = nil -- this releases the up-value reference to the timer object
+    end
 end)
 ~~~
 

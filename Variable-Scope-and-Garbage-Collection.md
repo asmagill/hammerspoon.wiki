@@ -10,7 +10,7 @@ Here I discuss the two most common mistakes that can cause these to seem to rand
 
 In all cases where code is presented and you want to try it out for youself in the Hammerspoon Console, you must copy the entire code block and paste it into the console as one entry before hitting `Enter` -- entering these as separate lines into the console won't work (the reason for this is described in the section about code blocks and scopes later on in this document).
 
-##### Mistake 1: Failing to capture the userdata:
+#### Mistake 1: Failing to capture the userdata:
 As an example, consider the following code:
 ~~~lua
 hs.timer.doEvery(60, function()
@@ -48,7 +48,7 @@ The down side to this approach is that we are using a global variable for every 
 
 In a simple configuration, especially if only one or two people are contributing to its maintenance, this might be fine, as long as you're careful. In a more complex setup with a lot of separate files being loaded at various times or with multiple contributors, you can quickly forget what global variables you've defined in what file... if a second file also stores a timer in the `myTimer` global variable, the first one is clobbered if it doesn't have any other references as soon as the second one is setup.
 
-###### Additional ways to save a reference to the object
+##### Additional ways to save a reference to the object
 
 To minimize the likliehood of accidently overwriting a global variable used by another file, there are some common approaches that people use:
 1. Create a special "unique" global table for each separate file that you may load and store objects you need to maintain a reference to as members of the given files unique table.
@@ -57,7 +57,7 @@ To minimize the likliehood of accidently overwriting a global variable used by a
 
 Number 3 has its own common pitfall, so discussion of it will wait until [later](#mistake2).
 
-###### Approach 1
+##### Approach 1
 For this example, I'd like to credit jeffmikels@gmail.com (https://groups.google.com/g/hammerspoon/c/ROEqi2cUvZQ/m/fL-egFu-AAAJ).
 
 Let's assume you've defined all of your hotkeys in a file name `hotkeys.lua` in your `~/.hammerspoon` directory and that it is loaded by your `~/.hammerspoon/init.lua` file (how is unimportant in this case). `hotkeys.lua` might look something like this:
@@ -78,7 +78,7 @@ Pros:
 Cons:
 * We still have to remember which global variables are created by other files, but as mentioned above, the number has been significantly reduced.
 
-###### Approach 2
+##### Approach 2
 Every file which is loaded via `require` can optionally return a value which will be stored in `package.loaded`. Most commonly this is a table, and in the case of modules, it is the table which contains the top level functions for the module. As an example:
 ~~~lua
 hs.inspect(package.loaded["hs.timer"])
@@ -117,10 +117,10 @@ It should be noted that `hs.loadSpoon` uses `require` internally to load spoons,
 
 Now on to `local` variables...
 <a name="mistake2" />
-##### Mistake 2: Failing to maintain a reference to a local variable
+#### Mistake 2: Failing to maintain a reference to a local variable
 In the discussion of the first common mistake, we fixed it by assinging the timer to a global variable. What if we don't want to use global variables at all?
 
-###### What it means for a variable to be `local`
+##### What it means for a variable to be `local`
 
 A local variable has a more limited scope and effectively doesn't exist outside of that scope. You can think of a variable's scope as the code block in which it is defined. Basic examples of code blocks are:
 * The text you type into the Hamemrspoon Console's input field -- each time you enter commands and hit `Enter`, the whole input field is treated as a single code block.
@@ -143,10 +143,10 @@ If you paste this into the Hammerspoon Console, or if it were in a file that you
 
 In this case, however, it's not because the object isn't being captured -- it is; the problem is that *where* the object is being captured is going out of scope (either as soon as the Console executes the code, or as soon as execution of the Lua code within the loaded file has completed).
 
-##### Some background first
+#### Some background first
 To understand how to fix this without using global variables, we need to understand a little bit more about how Lua handles things internally.
 
-###### References
+##### References
 First, let me be a little more specific about what it means to "reference" a value in Lua. A reference for a userdata, table, function, or thread (strings and numbers are handled differently and don't concern us here) can be thought of as:
 * the assignment of a specific instance of an object to a variable
 * storing a specific instance of an object in a table, either as a value or a key.
@@ -161,7 +161,7 @@ The table assigned to `c` has a reference count of 1 -- the variable `c`.
 
 If we set `a = nil`, the timer won't be collected because it is still a value in `b` and a key in `c`. These additional references are still members of tables that have their own independant reference counts, so the timer is protected as long as they aren't collectable. However, if we also set `b = nil` and `c = nil`, then the timer can finally be collected because it will no longer have a reference.
 
-###### The Lua Registry
+##### The Lua Registry
 The Lua registry is an internal table used by modules which include compiled code (i.e. non-Lua code) to store references for objects that the compiled code needs to save. Unless you are planning to write your own modules for Hammerspoon, the only things you really need to know about it are:
 * that it exists
 * and that modules save things like tables or callback functions in it so that they don't get collected prematurely. As an example:
@@ -173,7 +173,7 @@ myTimer = hs.timer.doEvery(5, myCallback)
 ~~~
 In this varient, we define the callback function for the timer in the `myCallback` local variable and then specify it as the second argument to `hs.timer.doEvery`. Internally `hs.timer.doEvery` stores a reference to this function in the Lua registry, so even though `myCallback` will be cleared as soon as this code block is executed, the function won't be collected and cleared from memory because it is also referenced by the Lua registry.
 
-###### Some additional notes about `local`
+##### Some additional notes about `local`
 When defining local variables, there are a couple of other details that are worth noting:
 1. Local variables defined within a block will "hide" any variable of the same name which is defined in an outer scope or the global scope ***after it is defined***:
 ~~~lua
@@ -218,7 +218,7 @@ Note that the block containing `print(i, halfway, later)` could acces `i`, but `
 * `halfway` because even though 7 > 5 -- the scope where `halfway` was defined as true had ended and thus so had the variable's definition
 * `later` because even though it's within a containing scope of the code block with the `print` line, it's defined *after* it.
 
-##### Fixing Mistake 2 (finally)
+#### Fixing Mistake 2 (finally)
 
 With these notes in mind, we can now fix the second mistake using what Lua calls an `up-value`, also known as a `closure` in other languages:
 ~~~lua
@@ -253,4 +253,4 @@ In this example, we use a second up-value, `count` which tracks the number of ti
 #### Final Notes
 In summary, the most common reason that timers and watchers may randomly seem to stop working comes down to garbage collection. And the best solution is what works for your code -- depending upon what you're trying to do, one method described above may be simpler or more convienent to use than another.
 
-Use what makes the most sense to you at the time -- there is not a wrong answer if it works; just tradeoffs as each approach has its strengths and its weaknesses. The Lua portions of the Hammerspoon modules themselves use all of these approaches in different places.
+Use what makes the most sense to you at the time -- there is not a wrong answer if it works; just tradeoffs as each approach has its strengths and its weaknesses. The Lua portions of the Hammerspoon modules themselves use all of these approaches in different places, depending upon the specific need and intent.

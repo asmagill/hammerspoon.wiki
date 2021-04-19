@@ -103,7 +103,7 @@ hk.var1 = 'this will never go out of scope'
 hk.var2 = 'this will also not go out'
 hk.ctrlA = hs.hotkey.bind({'ctrl'}, 'a', 'CTRL+A', ...)
 
-return hk -- here we return the table with all of it's contents
+return hk -- here we return the table with all of its contents
 ~~~
 Now, if we load this with `require("hotkeys")`, a reference to the table is automatically saved for us as `package.loaded["hotkey"]`.
 
@@ -232,7 +232,7 @@ myTimer = hs.timer.doEvery(60, function()
 end)
 ~~~
 
-In this example, we separate the defining of `myTimer` as local and it's assignment into two separate lines. This is necessary because we need to use `myTimer` from *within* the function that `hs.timer.doEvery` will be invoking. If you forget to do this, then the `local a = myTimer` line will be assigning the global variable named `myTimer` (which will probably be `nil`) to `a`.
+In this example, we separate the defining of `myTimer` as local and its assignment into two separate lines. This is necessary because we need to use `myTimer` from *within* the function that `hs.timer.doEvery` will be invoking. If you forget to do this, then the `local a = myTimer` line will be assigning the global variable named `myTimer` (which will probably be `nil`) to `a`.
 
 Also remember that `hs.timer.doEvery` stores the function it's going to call in the Lua registry. So we're referring to `myTimer` from within a function that is protected from being collected -- even when this code block ends and the local `myTimer` variable *should* be cleared, a reference to it remains protected -- in Lua terms, `myTimer` has become an `up-value` because it's defined at least one level "up from" the function code block where it is being used, which means that when the function is stored in the registry table, it also has to maintain a reference to `myTimer`.
 
